@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>나의 학습 유형 진단</title>
+<style>
+  :root{
+    --pastel-purple:#b8a9f3;
+    --pastel-pink:#f7b8d0;
+    --pastel-blue:#a9d4f3;
+    --pastel-yellow:#ffe29a;
+    --text-dark:#4a4458;
+    --card-bg:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    background:linear-gradient(160deg,var(--pastel-purple),var(--pastel-pink) 60%, var(--pastel-blue));
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:var(--text-dark);
+  }
+  .app{
+    width:100%;
+    max-width:420px;
+    background:var(--card-bg);
+    border-radius:24px;
+    box-shadow:0 12px 30px rgba(80,60,120,0.25);
+    padding:28px 22px;
+    min-height:520px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+  .screen{ display:none; flex-direction:column; flex:1; animation:fadeIn .35s ease; }
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  /* 시작 화면 */
+  #start-screen{ text-align:center; justify-content:center; align-items:center; gap:14px; }
+  .emoji-title{ font-size:52px; }
+  h1{ font-size:22px; line-height:1.4; }
+  .subtitle{ font-size:14px; color:#8a8296; margin-bottom:10px; }
+  input#nickname{
+    width:100%;
+    padding:14px 16px;
+    border-radius:14px;
+    border:2px solid #eadffa;
+    font-size:16px;
+    text-align:center;
+    outline:none;
+    transition:border-color .2s;
+  }
+  input#nickname:focus{ border-color:var(--pastel-purple); }
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-main{
+    width:100%;
+    padding:15px;
+    border-radius:14px;
+    background:linear-gradient(135deg,var(--pastel-purple),var(--pastel-pink));
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    margin-top:6px;
+    box-shadow:0 6px 14px rgba(184,169,243,0.5);
+    transition:transform .15s;
+  }
+  .btn-main:active{ transform:scale(0.97); }
+  .btn-main:disabled{ opacity:0.5; }
+
+  /* 질문 화면 */
+  .progress-wrap{ width:100%; height:10px; background:#f0ecfa; border-radius:8px; overflow:hidden; margin-bottom:20px; }
+  .progress-bar{ height:100%; background:linear-gradient(90deg,var(--pastel-purple),var(--pastel-blue)); width:0%; transition:width .3s ease; border-radius:8px; }
+  .q-count{ font-size:13px; color:#a89fc9; font-weight:bold; margin-bottom:6px; }
+  .q-text{ font-size:19px; font-weight:bold; line-height:1.5; margin-bottom:22px; min-height:80px; }
+  .options{ display:flex; flex-direction:column; gap:12px; }
+  .option-btn{
+    text-align:left;
+    padding:16px 16px;
+    border-radius:16px;
+    background:#faf8ff;
+    border:2px solid #efe9fb;
+    font-size:15px;
+    line-height:1.4;
+    color:var(--text-dark);
+    transition:all .15s;
+  }
+  .option-btn:active{ transform:scale(0.98); background:#efe4fc; }
+  .option-num{
+    display:inline-block;
+    width:22px; height:22px;
+    line-height:22px;
+    text-align:center;
+    border-radius:50%;
+    background:var(--pastel-purple);
+    color:#fff;
+    font-size:12px;
+    margin-right:8px;
+  }
+
+  /* 결과 화면 */
+  #result-screen{ text-align:center; align-items:center; justify-content:flex-start; gap:10px; }
+  .result-emoji{ font-size:64px; margin-top:4px; }
+  .result-name{ font-size:14px; color:#a89fc9; font-weight:bold; }
+  .result-type{ font-size:24px; font-weight:bold; margin-bottom:6px; }
+  .result-desc{ font-size:14.5px; line-height:1.6; color:#5c5468; margin-bottom:14px; }
+  .tips-box{
+    width:100%;
+    background:#faf8ff;
+    border-radius:16px;
+    padding:16px 18px;
+    text-align:left;
+    margin-bottom:16px;
+  }
+  .tips-title{ font-size:14px; font-weight:bold; color:var(--pastel-purple); margin-bottom:10px; }
+  .tips-box ul{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .tips-box li{ font-size:14px; line-height:1.5; padding-left:20px; position:relative; }
+  .tips-box li::before{ content:"✓"; position:absolute; left:0; color:var(--pastel-purple); font-weight:bold; }
+
+  .result-btn-row{ display:flex; gap:10px; width:100%; margin-top:auto; }
+  .btn-sub{
+    flex:1;
+    padding:13px;
+    border-radius:14px;
+    background:#f0ecfa;
+    color:var(--text-dark);
+    font-size:14px;
+    font-weight:bold;
+  }
+  .copy-toast{
+    position:absolute;
+    bottom:90px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(74,68,88,0.9);
+    color:#fff;
+    font-size:13px;
+    padding:8px 16px;
+    border-radius:20px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s;
+  }
+  .copy-toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 시작 화면 -->
+  <div id="start-screen" class="screen active">
+    <div class="emoji-title">🧠✨</div>
+    <h1>나의 학습 유형 진단 테스트</h1>
+    <p class="subtitle">8개의 질문으로 알아보는 나만의 공부 스타일<br>시각형? 청각형? 체험형?</p>
+    <input type="text" id="nickname" placeholder="닉네임을 입력해줘 (예: 슬기)" maxlength="10">
+    <button class="btn-main" id="start-btn" onclick="startTest()">테스트 시작하기</button>
+  </div>
+
+  <!-- 질문 화면 -->
+  <div id="quiz-screen" class="screen">
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="q-count" id="q-count">질문 1 / 8</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="result-screen" class="screen">
+    <div class="result-name" id="result-name"></div>
+    <div class="result-emoji" id="result-emoji"></div>
+    <div class="result-type" id="result-type"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <div class="tips-box">
+      <div class="tips-title">💡 이런 방법으로 공부해보자!</div>
+      <ul id="result-tips"></ul>
+    </div>
+    <div class="result-btn-row">
+      <button class="btn-sub" onclick="copyResult()">결과 복사하기</button>
+      <button class="btn-sub" onclick="restartTest()">다시 하기</button>
+    </div>
+  </div>
+
+  <div class="copy-toast" id="copy-toast">결과가 복사됐어요!</div>
+
+</div>
+
+<script>
+  // 질문 데이터: 선택지 순서는 항상 [시각, 청각, 체험]
+  const questions = [
+    {
+      text: "새로운 내용을 배울 때 나는?",
+      options: [
+        "그림·도표가 있으면 이해가 빠르다",
+        "설명을 들으면 잘 외워진다",
+        "직접 해봐야 안다"
+      ]
+    },
+    {
+      text: "수업 시간에 집중이 가장 잘 될 때는?",
+      options: [
+        "선생님이 판서나 화면 자료를 보여줄 때",
+        "선생님의 설명을 귀 기울여 들을 때",
+        "실습이나 활동을 직접 할 때"
+      ]
+    },
+    {
+      text: "시험공부를 할 때 나는?",
+      options: [
+        "색깔펜으로 필기를 예쁘게 정리한다",
+        "소리 내어 읽거나 누군가에게 설명해본다",
+        "문제를 직접 풀어보며 익힌다"
+      ]
+    },
+    {
+      text: "처음 가는 길을 찾아갈 때 나는?",
+      options: [
+        "지도를 보면서 찾는 게 편하다",
+        "누군가에게 물어보며 찾는 게 편하다",
+        "일단 걸어가면서 감으로 익히는 게 편하다"
+      ]
+    },
+    {
+      text: "무언가를 설명 들을 때, 나에게 더 잘 맞는 방법은?",
+      options: [
+        "영상이나 사진 같은 자료로 보는 것",
+        "누군가의 목소리로 설명을 듣는 것",
+        "직접 만져보거나 실험해보는 것"
+      ]
+    },
+    {
+      text: "친구에게 무언가를 알려줄 때 나는?",
+      options: [
+        "그림을 그리거나 글로 써서 보여준다",
+        "말로 차근차근 설명해준다",
+        "직접 해보게 시키면서 알려준다"
+      ]
+    },
+    {
+      text: "책을 읽을 때 나는?",
+      options: [
+        "삽화나 사진이 있으면 더 잘 읽힌다",
+        "소리 내어 읽으면 내용이 더 잘 들어온다",
+        "책 내용을 몸으로 표현해보면 기억에 남는다"
+      ]
+    },
+    {
+      text: "새로운 게임의 규칙을 익힐 때 나는?",
+      options: [
+        "설명서의 그림을 먼저 살펴본다",
+        "누군가의 설명을 듣고 이해한다",
+        "일단 플레이해보면서 익힌다"
+      ]
+    }
+  ];
+
+  // 결과 유형 데이터
+  const resultTypes = {
+    visual: {
+      emoji: "👀",
+      name: "시각형 학습자",
+      desc: "그림, 색깔, 도표처럼 눈으로 보는 정보를 통해 가장 빠르고 오래 기억하는 타입이야. 글보다 이미지가 먼저 눈에 들어오지!",
+      tips: [
+        "필기할 때 색깔펜과 형광펜으로 중요한 부분을 구분해봐",
+        "마인드맵이나 그림, 도표로 내용을 정리하면 훨씬 잘 외워져",
+        "교과서 사진·그래프·유튜브 영상 자료를 적극 활용해봐"
+      ]
+    },
+    auditory: {
+      emoji: "👂",
+      name: "청각형 학습자",
+      desc: "듣고 말하면서 이해하는 게 가장 빠른 타입이야. 눈으로만 보는 것보다 소리 내어 읽거나 설명을 들을 때 기억에 오래 남아!",
+      tips: [
+        "공부한 내용을 소리 내어 읽거나 스스로에게 설명해봐",
+        "친구나 가족에게 배운 내용을 말로 설명해보면 완전히 내 것이 돼",
+        "인강이나 강의 영상을 들으며 공부하는 방법이 잘 맞아"
+      ]
+    },
+    kinesthetic: {
+      emoji: "🙌",
+      name: "체험형 학습자",
+      desc: "직접 해보고 몸으로 부딪혀야 이해되는 타입이야. 가만히 앉아 보기만 하는 것보다 손과 몸을 움직일 때 훨씬 잘 배워!",
+      tips: [
+        "문제집을 직접 풀어보면서 손으로 익히는 게 가장 효과적이야",
+        "실험, 만들기, 카드놀이처럼 몸을 움직이는 학습 방법을 활용해봐",
+        "오래 앉아있기보다 짧게 자주, 움직이며 공부해봐"
+      ]
+    }
+  };
+
+  const typeKeys = ["visual", "auditory", "kinesthetic"];
+
+  let currentQuestion = 0;
+  let scores = { visual: 0, auditory: 0, kinesthetic: 0 };
+  let firstMaxHistory = []; // 동점 발생 시 타이브레이크용: 각 문항에서 선택된 유형 순서 기록
+  let nickname = "";
+
+  function startTest(){
+    const input = document.getElementById('nickname').value.trim();
+    nickname = input || "친구";
+    currentQuestion = 0;
+    scores = { visual: 0, auditory: 0, kinesthetic: 0 };
+    firstMaxHistory = [];
+    switchScreen('quiz-screen');
+    renderQuestion();
+  }
+
+  function switchScreen(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function renderQuestion(){
+    const q = questions[currentQuestion];
+    document.getElementById('q-count').textContent = `질문 ${currentQuestion + 1} / ${questions.length}`;
+    document.getElementById('progress-bar').style.width = `${(currentQuestion / questions.length) * 100}%`;
+    document.getElementById('q-text').textContent = q.text;
+
+    const optionsWrap = document.getElementById('options');
+    optionsWrap.innerHTML = "";
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="option-num">${idx + 1}</span>${optText}`;
+      btn.onclick = () => selectAnswer(typeKeys[idx]);
+      optionsWrap.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(typeKey){
+    scores[typeKey]++;
+    firstMaxHistory.push(typeKey);
+    currentQuestion++;
+    if(currentQuestion < questions.length){
+      renderQuestion();
+    } else {
+      document.getElementById('progress-bar').style.width = `100%`;
+      setTimeout(showResult, 200);
+    }
+  }
+
+  function computeResultType(){
+    const maxScore = Math.max(scores.visual, scores.auditory, scores.kinesthetic);
+    const tied = typeKeys.filter(k => scores[k] === maxScore);
+    if(tied.length === 1) return tied[0];
+    // 동점이면: 가장 먼저 해당 유형 점수가 최고점에 도달한 유형으로 결정 (혼합형 화면 없이 단일 결과 보장)
+    for(const key of firstMaxHistory){
+      if(tied.includes(key)) return key;
+    }
+    return tied[0];
+  }
+
+  function showResult(){
+    const typeKey = computeResultType();
+    const result = resultTypes[typeKey];
+
+    document.getElementById('result-name').textContent = `${nickname}님은`;
+    document.getElementById('result-emoji').textContent = result.emoji;
+    document.getElementById('result-type').textContent = result.name;
+    document.getElementById('result-desc').textContent = result.desc;
+
+    const tipsList = document.getElementById('result-tips');
+    tipsList.innerHTML = "";
+    result.tips.forEach(tip => {
+      const li = document.createElement('li');
+      li.textContent = tip;
+      tipsList.appendChild(li);
+    });
+
+    switchScreen('result-screen');
+  }
+
+  function restartTest(){
+    document.getElementById('nickname').value = "";
+    switchScreen('start-screen');
+  }
+
+  function copyResult(){
+    const typeKey = computeResultType();
+    const result = resultTypes[typeKey];
+    const text = `[나의 학습 유형 진단]\n${nickname}님은 "${result.name}" ${result.emoji}\n${result.desc}\n\n공부 팁:\n${result.tips.map(t => "- " + t).join("\n")}`;
+
+    const toast = document.getElementById('copy-toast');
+    const showToast = () => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1600);
+    };
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text, showToast));
+    } else {
+      fallbackCopy(text, showToast);
+    }
+  }
+
+  function fallbackCopy(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+</script>
+
+</body>
+</html>
