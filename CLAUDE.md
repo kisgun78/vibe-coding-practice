@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-This is a scratch/practice workspace ("바이브코딩 연습" = "vibe coding practice") for small, self-contained web apps built as single HTML files — no build system, package manager, or dependencies. Each app (e.g. `학습유형진단.html`) is a standalone file with inline `<style>` and `<script>`; there is nothing to install and no compile step.
+This is a scratch/practice workspace ("바이브코딩 연습" = "vibe coding practice") for small, self-contained web apps built as single HTML files — no build system, package manager, or dependencies. Each app (e.g. `index.html`, the learning-style diagnostic quiz) is a standalone file with inline `<style>` and `<script>`; there is nothing to install and no compile step.
+
+The repo is pushed to [github.com/kisgun78/vibe-coding-practice](https://github.com/kisgun78/vibe-coding-practice) and deployed on Vercel from that GitHub repo (static, no framework/build step) — pushes to `main` auto-deploy. `index.html` is the deployed root; if a second app is added later, keep `index.html` as the entry point (e.g. a small hub page linking out) rather than renaming it away, or add a `vercel.json` rewrite instead.
 
 ## Commands
 
@@ -18,7 +20,7 @@ There are no automated tests. Verify changes by opening the file in a browser an
 
 ## Architecture
 
-Each HTML file in this repo follows the same single-file pattern (see `학습유형진단.html` as the reference example):
+Each HTML file in this repo follows the same single-file pattern (see `index.html` as the reference example):
 
 - **Screens as sections, not routes**: The UI is divided into `<div class="screen">` blocks (e.g. start/quiz/result). Exactly one has the `active` class at a time; JS toggles visibility via `switchScreen(id)` rather than any router.
 - **Content data is hardcoded in `<script>`**: Question text, answer options, and result copy live in plain JS objects/arrays at the top of the script block, separate from the rendering functions that consume them. When adding or editing content (questions, result types, copy), edit these data structures rather than the render functions.
