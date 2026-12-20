@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>27학년도 부장교사 차출 점수 계산기</title>
+<title>27학년도 배곧해솔초 부장교사 차출 점수 계산기</title>
 <style>
   :root{
     --pastel-purple:#b8a9f3;
@@ -91,6 +91,7 @@
     color:var(--text-dark);
     outline:none;
   }
+  .name-label{ display:block; margin:0 0 8px 4px; }
   .name-input:focus{ border-color:var(--pastel-purple); }
   .btn-main{
     width:100%;
@@ -131,9 +132,10 @@
 </head>
 <body>
 <div class="app">
-  <h1>27학년도 부장교사 차출 점수 계산기</h1>
+  <h1>27학년도 배곧해솔초 부장교사 차출 점수 계산기</h1>
   <p class="subtitle">경력을 입력하면 점수가 바로 계산됩니다.<br>차출 점수 = ① + ② − ③</p>
 
+  <label class="item-title name-label" for="name">이름</label>
   <input class="name-input" id="name" type="text" maxlength="20" placeholder="이름 (예: 홍길동)" autocomplete="name">
 
   <div id="items"></div>
@@ -144,7 +146,7 @@
     <div class="formula" id="formula">① 0 + ② 0 − ③ 0</div>
   </div>
 
-  <button class="btn-main" id="submit-btn" onclick="submitScore()">교감 선생님께 제출</button>
+  <button class="btn-main" id="submit-btn" onclick="submitScore()">윤교감에게 제출</button>
   <p class="status" id="status"></p>
   <p class="privacy">제출한 점수는 교감 선생님만 확인할 수 있습니다.<br>다시 제출하면 가장 최근 제출 내용으로 바뀝니다.</p>
 
