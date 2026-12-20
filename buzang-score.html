@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>27학년도 부장교사 차출 점수 계산기</title>
+<style>
+  :root{
+    --pastel-purple:#b8a9f3;
+    --pastel-pink:#f7b8d0;
+    --pastel-blue:#a9d4f3;
+    --pastel-yellow:#ffe29a;
+    --text-dark:#4a4458;
+    --text-sub:#8a8296;
+    --line:#eadffa;
+    --minus:#e0688f;
+    --card-bg:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    background:linear-gradient(160deg,var(--pastel-purple),var(--pastel-pink) 60%, var(--pastel-blue));
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:20px 16px;
+    color:var(--text-dark);
+  }
+  .app{
+    width:100%;
+    max-width:440px;
+    background:var(--card-bg);
+    border-radius:24px;
+    box-shadow:0 12px 30px rgba(80,60,120,0.25);
+    padding:26px 20px;
+    align-self:flex-start;
+  }
+  h1{ font-size:21px; text-align:center; }
+  .subtitle{ font-size:13px; color:var(--text-sub); text-align:center; margin:6px 0 20px; line-height:1.5; }
+
+  /* 입력 카드 */
+  .item{ border:2px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .item-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .item-title{ font-size:15px; font-weight:bold; }
+  .item-title .no{ color:var(--pastel-purple); margin-right:4px; }
+  .item-score{ font-size:18px; font-weight:bold; white-space:nowrap; }
+  .item-score.minus{ color:var(--minus); }
+  .inputs{ display:flex; gap:8px; }
+  .inputs label{ flex:1; display:flex; align-items:center; gap:4px; font-size:14px; color:var(--text-sub); white-space:nowrap; }
+  .inputs input{
+    width:100%;
+    min-width:0;
+    padding:10px 8px;
+    border-radius:10px;
+    border:2px solid var(--line);
+    font-size:16px;
+    font-family:inherit;
+    text-align:center;
+    color:var(--text-dark);
+    outline:none;
+  }
+  .inputs input:focus{ border-color:var(--pastel-purple); }
+  .hint{ font-size:12px; color:var(--text-sub); margin-top:8px; line-height:1.5; }
+
+  /* 결과 */
+  .result{
+    margin-top:16px;
+    border-radius:18px;
+    padding:18px;
+    text-align:center;
+    background:linear-gradient(135deg,var(--pastel-purple),var(--pastel-pink));
+    color:#fff;
+  }
+  .result .label{ font-size:14px; opacity:.9; }
+  .result .total{ font-size:44px; font-weight:bold; margin:4px 0; }
+  .result .formula{ font-size:14px; opacity:.95; }
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+  }
+  .name-input{
+    width:100%;
+    padding:12px 14px;
+    margin-bottom:12px;
+    border-radius:14px;
+    border:2px solid var(--line);
+    font-size:16px;
+    font-family:inherit;
+    color:var(--text-dark);
+    outline:none;
+  }
+  .name-input:focus{ border-color:var(--pastel-purple); }
+  .btn-main{
+    width:100%;
+    padding:15px;
+    margin-top:14px;
+    border-radius:14px;
+    background:linear-gradient(135deg,var(--pastel-purple),var(--pastel-pink));
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    box-shadow:0 6px 14px rgba(184,169,243,0.5);
+  }
+  .btn-main:disabled{ opacity:0.5; cursor:default; }
+  .status{ font-size:14px; text-align:center; margin-top:10px; line-height:1.5; min-height:1.5em; }
+  .status.ok{ color:#3f8f6a; }
+  .status.error{ color:var(--minus); }
+  .privacy{ font-size:12px; color:var(--text-sub); text-align:center; margin-top:6px; line-height:1.5; }
+  .btn-sub{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:14px;
+    background:#f3effc;
+    color:var(--text-dark);
+    font-size:15px;
+  }
+
+  /* 기준표 */
+  details{ margin-top:18px; font-size:13px; }
+  summary{ cursor:pointer; font-weight:bold; padding:6px 0; }
+  .table-wrap{ overflow-x:auto; margin:8px 0 12px; }
+  table{ border-collapse:collapse; width:100%; font-size:12px; }
+  th,td{ border:1px solid var(--line); padding:5px 4px; text-align:center; white-space:nowrap; }
+  th{ background:#f7f3ff; font-weight:normal; color:var(--text-sub); }
+  .table-title{ font-weight:bold; margin-top:10px; }
+  .source{ font-size:12px; color:var(--text-sub); margin-top:14px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>27학년도 부장교사 차출 점수 계산기</h1>
+  <p class="subtitle">경력을 입력하면 점수가 바로 계산됩니다.<br>차출 점수 = ① + ② − ③</p>
+
+  <input class="name-input" id="name" type="text" maxlength="20" placeholder="이름 (예: 홍길동)" autocomplete="name">
+
+  <div id="items"></div>
+
+  <div class="result">
+    <div class="label">나의 차출 점수</div>
+    <div class="total" id="total">0점</div>
+    <div class="formula" id="formula">① 0 + ② 0 − ③ 0</div>
+  </div>
+
+  <button class="btn-main" id="submit-btn" onclick="submitScore()">교감 선생님께 제출</button>
+  <p class="status" id="status"></p>
+  <p class="privacy">제출한 점수는 교감 선생님만 확인할 수 있습니다.<br>다시 제출하면 가장 최근 제출 내용으로 바뀝니다.</p>
+
+  <button class="btn-sub" onclick="resetAll()">다시 입력</button>
+
+  <details>
+    <summary>점수 기준표 보기</summary>
+    <div id="tables"></div>
+  </details>
+
+  <p class="source">인사규정 제5장 제23조 3항 가·나·다 기준</p>
+</div>
+
+<script>
+  // ===== 제출 주소 =====
+  // buzang-score-apps-script.gs 를 웹 앱으로 배포한 뒤 나온 URL(.../exec)을 붙여넣는다
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzrg_yTKnkg9PmluQefnMcwCzNlfvZOKrPTNTu3E_zFwy_wH3MCNJ-n5rtTbMy6PnYA/exec';
+
+  // ===== 점수 기준 데이터 =====
+  // 가. 교육 총경력: "N년 이하" 구간 → 경력을 올림한 연수로 점수를 찾는다
+  const TOTAL_CAREER = [
+    { upTo: 5, score: 6 },
+    { upTo: 6, score: 7 }, { upTo: 7, score: 8 }, { upTo: 8, score: 9 }, { upTo: 9, score: 10 }, { upTo: 10, score: 11 },
+    { upTo: 11, score: 12 }, { upTo: 12, score: 13 }, { upTo: 13, score: 14 }, { upTo: 14, score: 15 }, { upTo: 15, score: 16 },
+    { upTo: 16, score: 17 }, { upTo: 17, score: 18 }, { upTo: 18, score: 19 }, { upTo: 19, score: 20 }, { upTo: 20, score: 21 },
+    { upTo: 21, score: 20 }, { upTo: 22, score: 19 }, { upTo: 23, score: 18 }, { upTo: 24, score: 17 }, { upTo: 25, score: 16 },
+    { upTo: 26, score: 15 }, { upTo: 27, score: 14 }, { upTo: 28, score: 13 }, { upTo: 29, score: 12 }, { upTo: 30, score: 11 },
+    { upTo: 31, score: 10 }, { upTo: 32, score: 9 }, { upTo: 33, score: 8 }, { upTo: 34, score: 7 }, { upTo: 35, score: 6 },
+    { upTo: 36, score: 5 },
+  ];
+  const TOTAL_CAREER_OVER = 4; // 36년 초과
+
+  // 나. 본교 재직경력: "N년 이상" 구간 (1년 미만은 0점)
+  const SCHOOL_CAREER = [
+    { atLeast: 4, score: 11 },
+    { atLeast: 3, score: 9 },
+    { atLeast: 2, score: 7 },
+    { atLeast: 1, score: 5 },
+  ];
+
+  // 다. 본교 부장 역임 경력: "N년 이상" 구간, 차감 점수 (1년 미만은 차감 없음)
+  const HEAD_CAREER = [
+    { atLeast: 3, score: 40 },
+    { atLeast: 2, score: 30 },
+    { atLeast: 1, score: 20 },
+  ];
+
+  const ITEMS = [
+    {
+      id: 'total', no: '①', title: '교육 총경력', sign: 1,
+      hint: '기준일: 부장임용 연도의 2월 28일 (예: 2027학년도 → 2027.2.28.)<br>"N년 이하" 기준이라 하루라도 넘으면 다음 구간이 됩니다.',
+      calc: scoreTotalCareer,
+    },
+    {
+      id: 'school', no: '②', title: '본교 재직경력', sign: 1,
+      hint: '"N년 이상" 기준 · 1년 미만은 0점',
+      calc: (y) => scoreAtLeast(SCHOOL_CAREER, y),
+    },
+    {
+      id: 'head', no: '③', title: '본교 부장교사 역임 경력', sign: -1,
+      hint: '본교 재직기간 중 부장 경력 · 1년 미만은 차감 없음',
+      calc: (y) => scoreAtLeast(HEAD_CAREER, y),
+    },
+  ];
+
+  // ===== 상태 =====
+  let values = {};
+
+  // ===== 계산 =====
+  // 입력값을 {years, hasRemainder}로 정리: 개월·일이 남으면 정수 연수를 넘은 것
+  function readCareer(id) {
+    const v = values[id] || {};
+    const y = Math.max(0, Math.floor(Number(v.y) || 0));
+    const m = Math.max(0, Math.floor(Number(v.m) || 0));
+    const d = Math.max(0, Math.floor(Number(v.d) || 0));
+    const years = y + Math.floor(m / 12);
+    const hasRemainder = (m % 12) > 0 || d > 0;
+    return { years, hasRemainder, empty: !v.y && !v.m && !v.d };
+  }
+
+  function scoreTotalCareer(years, hasRemainder) {
+    const ceilYears = hasRemainder ? years + 1 : years;
+    const row = TOTAL_CAREER.find(r => ceilYears <= r.upTo);
+    return row ? row.score : TOTAL_CAREER_OVER;
+  }
+
+  function scoreAtLeast(table, years) {
+    const row = table.find(r => years >= r.atLeast);
+    return row ? row.score : 0;
+  }
+
+  // ===== 렌더링 =====
+  function renderItems() {
+    document.getElementById('items').innerHTML = ITEMS.map(item => `
+      <div class="item">
+        <div class="item-head">
+          <div class="item-title"><span class="no">${item.no}</span>${item.title}</div>
+          <div class="item-score ${item.sign < 0 ? 'minus' : ''}" id="score-${item.id}">-</div>
+        </div>
+        <div class="inputs">
+          <label><input type="number" inputmode="numeric" min="0" data-id="${item.id}" data-unit="y">년</label>
+          <label><input type="number" inputmode="numeric" min="0" max="11" data-id="${item.id}" data-unit="m">개월</label>
+          <label><input type="number" inputmode="numeric" min="0" max="30" data-id="${item.id}" data-unit="d">일</label>
+        </div>
+        <p class="hint">${item.hint}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderTables() {
+    const rows = (pairs) => `
+      <div class="table-wrap"><table>
+        <tr><th>경력</th>${pairs.map(p => `<th>${p[0]}</th>`).join('')}</tr>
+        <tr><th>점수</th>${pairs.map(p => `<td>${p[1]}</td>`).join('')}</tr>
+      </table></div>`;
+
+    const total = TOTAL_CAREER.map(r => [`${r.upTo}년 이하`, r.score]).concat([['36년 초과', TOTAL_CAREER_OVER]]);
+    const chunks = [];
+    for (let i = 0; i < total.length; i += 6) chunks.push(rows(total.slice(i, i + 6)));
+
+    document.getElementById('tables').innerHTML = `
+      <p class="table-title">가. 교육 총경력에 따른 점수</p>${chunks.join('')}
+      <p class="table-title">나. 본교 재직경력에 따른 점수</p>
+      ${rows(SCHOOL_CAREER.slice().reverse().map(r => [`${r.atLeast}년 이상`, r.score]))}
+      <p class="table-title">다. 본교 부장교사 역임 경력에 따른 차감</p>
+      ${rows(HEAD_CAREER.slice().reverse().map(r => [`${r.atLeast}년 이상`, '−' + r.score]))}
+    `;
+  }
+
+  function updateResult() {
+    const scores = {};
+    ITEMS.forEach(item => {
+      const c = readCareer(item.id);
+      scores[item.id] = c.empty ? 0 : item.calc(c.years, c.hasRemainder);
+      const el = document.getElementById('score-' + item.id);
+      el.textContent = c.empty ? '-' : (item.sign < 0 ? '−' : '') + scores[item.id] + '점';
+    });
+    const total = scores.total + scores.school - scores.head;
+    document.getElementById('total').textContent = total + '점';
+    document.getElementById('formula').textContent =
+      `① ${scores.total} + ② ${scores.school} − ③ ${scores.head}`;
+  }
+
+  // ===== 이벤트 =====
+  function onInput(e) {
+    const { id, unit } = e.target.dataset;
+    if (!id) return;
+    values[id] = values[id] || {};
+    values[id][unit] = e.target.value;
+    updateResult();
+  }
+
+  function setStatus(text, type) {
+    const el = document.getElementById('status');
+    el.textContent = text;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  async function submitScore() {
+    const name = document.getElementById('name').value.trim();
+    if (!name) return setStatus('이름을 입력해 주세요.', 'error');
+    if (readCareer('total').empty) return setStatus('① 교육 총경력을 입력해 주세요.', 'error');
+    if (!SCRIPT_URL) return setStatus('아직 제출 주소가 설정되지 않았습니다. 담당자에게 문의해 주세요.', 'error');
+
+    const total = document.getElementById('total').textContent;
+    if (!confirm(`${name} 선생님, 차출 점수 ${total}으로 제출할까요?`)) return;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    setStatus('제출 중입니다...');
+    try {
+      // text/plain 으로 보내야 Apps Script 가 CORS 사전 요청 없이 받는다
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ name, total: values.total, school: values.school, head: values.head }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      setStatus(`제출 완료! ${name} 선생님의 차출 점수 ${data.score}점이 저장되었습니다.`, 'ok');
+    } catch (err) {
+      setStatus((err && err.message) || '제출에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function resetAll() {
+    values = {};
+    document.querySelectorAll('#items input').forEach(i => { i.value = ''; });
+    setStatus('');
+    updateResult();
+  }
+
+  renderItems();
+  renderTables();
+  document.getElementById('items').addEventListener('input', onInput);
+  updateResult();
+</script>
+</body>
+</html>
