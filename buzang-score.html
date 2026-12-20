@@ -35,7 +35,7 @@
     padding:26px 20px;
     align-self:flex-start;
   }
-  h1{ font-size:21px; text-align:center; }
+  h1{ font-size:min(21px, 4.8vw); line-height:1.4; text-align:center; word-break:keep-all; }
   .subtitle{ font-size:13px; color:var(--text-sub); text-align:center; margin:6px 0 20px; line-height:1.5; }
 
   /* 입력 카드 */
@@ -132,7 +132,7 @@
 </head>
 <body>
 <div class="app">
-  <h1>27학년도 배곧해솔초 부장교사 차출 점수 계산기</h1>
+  <h1>27학년도 배곧해솔초 부장교사<br>차출 점수 계산기</h1>
   <p class="subtitle">경력을 입력하면 점수가 바로 계산됩니다.<br>차출 점수 = ① + ② − ③</p>
 
   <label class="item-title name-label" for="name">이름</label>
